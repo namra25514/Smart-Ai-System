@@ -1,0 +1,72 @@
+[
+  {
+    "id": "GEN-001",
+    "question": "Which subscription plans are available?",
+    "keywords": ["subscription plans", "available plans", "plan options", "basic plan", "plus plan"],
+    "answer": "Northstar Demo offers two fictional plans: Basic for individual use and Plus for small teams. This is sample project information, not a real company's offer.",
+    "category": "subscription_plans"
+  },
+  {
+    "id": "GEN-002",
+    "question": "How can I upgrade my subscription plan?",
+    "keywords": ["upgrade subscription", "upgrade my subscription", "upgrade plan", "change plan", "move to plus"],
+    "answer": "In the Northstar Demo sample service, open Account Settings, choose Plan, and select Upgrade. Review the displayed plan details before confirming. This describes the fictional demo flow only.",
+    "category": "subscription_upgrade"
+  },
+  {
+    "id": "GEN-003",
+    "question": "How do I cancel a subscription?",
+    "keywords": ["cancel subscription", "cancel my subscription", "subscription cancellation", "cancellation policy", "end my plan"],
+    "answer": "For this fictional demo, open Account Settings, choose Plan, and select Cancel Plan. The sample service keeps access until the end of the current billing period. No real subscription or payment is changed by this project.",
+    "category": "subscription_cancellation"
+  },
+  {
+    "id": "GEN-004",
+    "question": "How can I create an account?",
+    "keywords": ["create account", "create an account", "sign up", "new account", "register account"],
+    "answer": "Use the Create Account option on the Northstar Demo welcome screen and enter a fictional name and email for testing. Follow the on-screen confirmation step. Do not enter real personal information in the college demo.",
+    "category": "account_creation"
+  },
+  {
+    "id": "GEN-005",
+    "question": "Which devices are supported?",
+    "keywords": ["supported devices", "devices are supported", "mobile device", "desktop browser", "device compatibility"],
+    "answer": "The fictional Northstar Demo is designed for recent Android and iOS phones and modern desktop browsers. This is sample compatibility guidance for the project, not a guarantee for a real product.",
+    "category": "supported_devices"
+  },
+  {
+    "id": "GEN-006",
+    "question": "How can I contact customer support?",
+    "keywords": ["contact customer support", "support contact", "contact support", "help email", "support address"],
+    "answer": "The fictional Northstar Demo support mailbox is help@northstar.example. The .example address is reserved for examples and does not contact a real support team. In a live demo, use the human-review flow instead.",
+    "category": "support_contact"
+  },
+  {
+    "id": "GEN-007",
+    "question": "What are the customer support business hours?",
+    "keywords": ["business hours", "support hours", "opening hours", "when is support open", "support schedule"],
+    "answer": "The fictional Northstar Demo support hours are Monday through Friday, 09:00 to 17:00 UTC. These sample hours do not describe a real company.",
+    "category": "business_hours"
+  },
+  {
+    "id": "GEN-008",
+    "question": "Which payment methods does the demo accept?",
+    "keywords": ["payment methods", "accepted payments", "payment options", "demo card", "sample wallet"],
+    "answer": "The fictional demo recognizes DemoCard and SampleWallet labels in sample records. They are not real payment methods, and this project cannot accept or process payments.",
+    "category": "payment_methods"
+  },
+  {
+    "id": "GEN-009",
+    "question": "How can I update my account profile?",
+    "keywords": ["update profile", "edit profile", "profile details", "change account information", "update account details"],
+    "answer": "In the fictional Northstar Demo, open Account Settings, select Profile, edit the sample details, and save. Use only fictional information when testing this project.",
+    "category": "profile_updates"
+  },
+  {
+    "id": "GEN-010",
+    "question": "What does the Northstar Demo service provide?",
+    "keywords": ["about the service", "service information", "what the service does", "northstar demo", "general service"],
+    "answer": "Northstar Demo is a fictional subscription service for organizing personal tasks and small-team workspaces. This description is made only for the SmartSupport AI project and is not a real company's policy or product claim.",
+    "category": "service_information"
+  }
+]
