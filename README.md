@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SmartSupport AI
 
 SmartSupport AI is a college project demonstrating an intelligent customer-support workflow. A Streamlit interface accepts a message, a keyword-based Classifier Agent detects one or more intents, and LangGraph routes the request to the relevant specialist agents. A Response Agent combines their findings.
@@ -187,3 +188,7 @@ The suite covers the five agents, workflow routing and parallel results, dashboa
 - Add a human review interface for pending refund requests; any future financial integration would require separate authorization and safeguards.
 - Add an optional provider-independent LLM adapter with explicit prompt-injection defenses and tests, while preserving deterministic offline mode.
 - Add deployment hardening, monitoring, and operational documentation before any production use.
+
+# Smart-Ai-System
+>>>>>>> 92e94618638b0dcce4687d541a1fac308b390d5d
+=======
