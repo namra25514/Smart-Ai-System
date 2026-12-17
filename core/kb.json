@@ -1,0 +1,12 @@
+[["kb01","technical","app crash crashing freeze band closes","Update ShopEase to version 4.2, then clear the app cache in phone settings and reopen it."],
+["kb02","technical","otp not received code sms","OTP is valid for 5 minutes. Wait 60 seconds, then tap Resend. Check that SMS is not blocked."],
+["kb03","technical","login password locked sign in account","5 failed logins lock the account for 30 minutes. Use Forgot password to reset it."],
+["kb04","technical","payment page stuck loading checkout","Do not pay again. Wait 10 minutes and check Order history; then retry on a stable network."],
+["kb05","billing","charged twice double deducted duplicate payment","A duplicate charge is reversed automatically within 5 to 7 working days."],
+["kb06","billing","refund money back return paisa status wapas","Refunds take 5 to 7 working days. Refunds above Rs 5,000 need human approval."],
+["kb07","billing","upi payment failed deducted money cut","If UPI money was deducted for a failed order, it returns within 3 working days."],
+["kb08","billing","invoice bill gst receipt download","Download the invoice from Orders, open the order, then tap Invoice."],
+["kb09","general","cancel cancellation order","An order can be cancelled free of charge before it is shipped."],
+["kb10","general","delivery shipping late track parcel","Delivery takes 3 to 6 days. Track it from the Orders page."],
+["kb11","general","delete account privacy data","Account deletion is done from Settings, Privacy, and completes in 30 days."],
+["kb12","general","return exchange damaged product replace","Damaged items can be returned within 7 days of delivery with a photo."]]

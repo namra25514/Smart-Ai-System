@@ -1,0 +1,15 @@
+services:
+  smartsupport:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      SMARTSUPPORT_DB_PATH: /app/runtime/smartsupport.db
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gemini-2.5-flash}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai/}
+    volumes:
+      - smartsupport_data:/app/runtime
+    restart: unless-stopped
+volumes:
+  smartsupport_data:

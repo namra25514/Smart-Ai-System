@@ -1,0 +1,200 @@
+[
+  {
+    "id": "TECH-001",
+    "question": "Why does the application crash or close unexpectedly?",
+    "keywords": [
+      "application crash",
+      "application crashes",
+      "application keeps crashing",
+      "app crash",
+      "app crashes",
+      "crashing",
+      "force close",
+      "closes unexpectedly"
+    ],
+    "answer": "Save any open work, then close and reopen the application. Restart your device and check that it has free storage. If the app still closes, note when it happens and contact support with your app version and device type.",
+    "category": "application_crash"
+  },
+  {
+    "id": "TECH-002",
+    "question": "What should I do if I cannot log in?",
+    "keywords": [
+      "login",
+      "log in",
+      "sign in",
+      "login error",
+      "can't log in"
+    ],
+    "answer": "Check that you are using the email address registered to your account, and make sure Caps Lock is off. If the password is not accepted, use the password reset steps. After several unsuccessful attempts, wait a few minutes before trying again.",
+    "category": "login"
+  },
+  {
+    "id": "TECH-003",
+    "question": "How do I reset a forgotten password?",
+    "keywords": [
+      "reset password",
+      "reset my password",
+      "forgot password",
+      "password reset",
+      "reset link",
+      "change password"
+    ],
+    "answer": "On the sign-in screen, choose “Forgot password” and enter the email address registered to your account. Follow the link in the email. Check your spam folder if it does not arrive, and request a new link if the old one has expired. Never share your password or reset link.",
+    "category": "password_reset"
+  },
+  {
+    "id": "TECH-004",
+    "question": "Why is the application running slowly?",
+    "keywords": [
+      "slow application",
+      "app is slow",
+      "slow performance",
+      "loading slowly",
+      "app lag"
+    ],
+    "answer": "Close other apps that you are not using, then restart this application. Check that your device has free storage and that you are using a stable connection. If the slowdown continues, note which screen is slow and contact support.",
+    "category": "performance"
+  },
+  {
+    "id": "TECH-005",
+    "question": "What can I do if I do not receive an OTP?",
+    "keywords": [
+      "otp",
+      "one time password",
+      "verification code",
+      "code not received",
+      "otp not received"
+    ],
+    "answer": "Wait a minute and check that the phone number or email shown on screen is correct. Check blocked messages and spam folders, then request a new code once. Use the newest code before it expires, and never share it with anyone.",
+    "category": "otp"
+  },
+  {
+    "id": "TECH-006",
+    "question": "How can I fix an application installation problem?",
+    "keywords": [
+      "install app",
+      "app installation",
+      "cannot install",
+      "installation failed",
+      "installing application"
+    ],
+    "answer": "Check that your device meets the app requirements and has enough free storage. Use the official app store for your device, and keep the store open while installation finishes. Restart the device and try again if the installation remains stuck.",
+    "category": "installation"
+  },
+  {
+    "id": "TECH-007",
+    "question": "What should I do if an application update fails?",
+    "keywords": [
+      "app update",
+      "application update",
+      "update failed",
+      "cannot update",
+      "updating app"
+    ],
+    "answer": "Check your internet connection and confirm that your device has enough free storage. Close and reopen the official app store, then try the update again. Restart your device if it still fails. Do not install update files from unofficial websites.",
+    "category": "update"
+  },
+  {
+    "id": "TECH-008",
+    "question": "How do I fix a network connection error?",
+    "keywords": [
+      "network connection",
+      "connection error",
+      "internet connection",
+      "network error",
+      "cannot connect"
+    ],
+    "answer": "Check that Wi-Fi or mobile data is on by opening another trusted website or app. If possible, switch between Wi-Fi and mobile data, then reopen the application. If other services also cannot connect, restart your router or contact your internet provider.",
+    "category": "network"
+  },
+  {
+    "id": "TECH-009",
+    "question": "Why are application notifications not working?",
+    "keywords": [
+      "notifications not working",
+      "no notifications",
+      "push notification",
+      "notification settings",
+      "not receiving alerts"
+    ],
+    "answer": "Check that notifications are allowed for the application in your device settings. Also review notification preferences inside the app and make sure Focus or Do Not Disturb mode is off. Reopen the app after changing settings.",
+    "category": "notifications"
+  },
+  {
+    "id": "TECH-010",
+    "question": "What should I do if I cannot access my account?",
+    "keywords": [
+      "account access",
+      "can't access account",
+      "locked out",
+      "account blocked",
+      "unable to access account"
+    ],
+    "answer": "Confirm that you are signing in with the email address registered to the account. If you see a temporary lock message, wait a few minutes before trying again. If you still cannot access the account, contact human support so they can review it securely.",
+    "category": "account_access"
+  },
+  {
+    "id": "TECH-011",
+    "question": "How do I troubleshoot Wi-Fi when connected but websites will not load?",
+    "keywords": [
+      "wifi connected but no internet",
+      "wifi connected no internet",
+      "connected to wifi but no internet",
+      "connected to wi fi",
+      "websites will not load",
+      "websites not opening",
+      "cannot access websites",
+      "internet connected but not working",
+      "laptop wifi not working",
+      "wireless internet problem",
+      "router internet issue",
+      "wifi",
+      "wi fi",
+      "wi-fi",
+      "wireless internet",
+      "wireless connection",
+      "connected to wifi",
+      "connected to wi fi",
+      "wifi connected",
+      "wifi connected but i cannot access any websites",
+      "cannot access any websites",
+      "websites",
+      "websites not opening",
+      "websites will not load",
+      "internet connected but not working",
+      "router connection",
+      "dns problem",
+      "dns error",
+      "laptop internet",
+      "laptop wifi",
+      "network troubleshooting"
+    ],
+    "answer": "Try these steps in order:\n1. Open another trusted website and check whether the problem affects every site.\n2. Check another device on the same Wi-Fi network. If it also has no internet, restart the router and wait for it to reconnect.\n3. On your laptop, turn Wi-Fi off and on, then disconnect and reconnect to the network.\n4. Restart the laptop.\n5. If other devices also fail, contact your internet provider. If only this laptop fails, check its network adapter and DNS settings or request technical support. Do not share your Wi-Fi password in a support chat.",
+    "category": "wifi_troubleshooting"
+  },
+  {
+    "id": "TECH-012",
+    "question": "How can I improve a slow computer?",
+    "keywords": [
+      "slow computer",
+      "computer running slowly",
+      "laptop running slowly",
+      "pc is slow",
+      "computer performance",
+      "speed up computer",
+      "computer lagging",
+      "laptop is lagging",
+      "slow laptop",
+      "device running slow",
+      "computer running very slowly",
+      "computer running slowly",
+      "computer",
+      "running very slowly",
+      "running slowly",
+      "improve its performance",
+      "laptop running slowly"
+    ],
+    "answer": "Close apps and browser tabs you are not using, restart the computer, and check available storage. Install operating-system updates from the official settings screen, and review startup apps you do not need. If the computer became slow suddenly, note any recent installation or update. Avoid downloading unknown “PC cleaner” tools. If the problem continues, contact technical support with your device model and operating-system version.",
+    "category": "computer_performance"
+  }
+]
