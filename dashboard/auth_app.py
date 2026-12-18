@@ -12,6 +12,8 @@ except ImportError:
     pass
 from database.platform import _connect
 from dashboard.platform_ui import render_customer, render_agent, render_admin
+from dashboard.lab_ui import render_lab
+from dashboard.theme import inject_theme
 from core.ai import ask as ask_gemini, settings as ai_settings
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -107,6 +109,7 @@ def run_app():
     if not user:
         _auth_screen()
         return
+    inject_theme(user['role'], user['full_name'])
     with st.sidebar:
         st.markdown('### SmartSupport AI')
         st.write(user['full_name'])
@@ -115,7 +118,8 @@ def run_app():
             with st.expander('Gemini AI setup', expanded=False):
                 st.caption('Optional response wording. The specialist workflow remains responsible for routing and verified facts.')
                 st.session_state.setdefault('gemini_api_key', '')
-                st.session_state.setdefault('gemini_model', 'gemini-2.5-flash')
+                st.caption('AI status: ' + ('key found in .env, customers get AI replies too' if os.getenv('LLM_API_KEY') else 'no key in .env (customers get rule answers unless you add one)'))
+                st.session_state.setdefault('gemini_model', os.getenv('LLM_MODEL') or 'gemini-flash-latest')
                 st.session_state.gemini_api_key = st.text_input(
                     'Gemini API key', value=st.session_state.gemini_api_key,
                     type='password', key='gemini_api_key_input'
@@ -136,7 +140,7 @@ def run_app():
                             st.success('Gemini connection successful.')
                     except Exception as exc:
                         st.error(f'Gemini connection failed: {exc}')
-        if st.button('Sign out', use_container_width=True):
+        if st.button('Sign out', width="stretch"):
             st.session_state.pop('authenticated_user', None)
             st.session_state.pop('active_conversation', None)
             st.session_state.pop('gemini_api_key', None)
@@ -146,11 +150,17 @@ def run_app():
         if user['role'] == 'Customer':
             render_customer(DB_PATH, user)
         elif user['role'] == 'Support Agent':
-            render_agent(DB_PATH, user)
+            queue_tab, lab_tab = st.tabs(['Human support queue', 'Agent Lab'])
+            with queue_tab:
+                render_agent(DB_PATH, user)
+            with lab_tab:
+                render_lab()
         elif user['role'] == 'Admin':
-            admin_tab, queue_tab, chat_tab = st.tabs(
-                ['Admin dashboard', 'Human support queue', 'Support chat preview']
+            admin_tab, queue_tab, chat_tab, lab_tab = st.tabs(
+                ['Admin dashboard', 'Human support queue', 'Support chat preview', 'Agent Lab']
             )
+            with lab_tab:
+                render_lab()
             with admin_tab:
                 render_admin(DB_PATH, user)
             with queue_tab:

@@ -36,8 +36,7 @@ venv/
 *.sqlite
 *.sqlite3
 .pytest_cache/
-.env
-.venv/
-__pycache__/
-.pytest_cache/
-*.db
+
+# Local runtime data
+database/insights.db
+database/kb_custom.json

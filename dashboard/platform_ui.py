@@ -6,6 +6,9 @@ from database import platform
 from dashboard.components import render_page_header
 from workflow.graph import create_support_workflow, run_support_workflow
 from core.ai import ask as ask_gemini, settings as ai_settings
+from dashboard.theme import glass_box
+from core.alerts import send_alert
+from core.engine import handle_query as engine_check
 
 
 def render_customer(path, user):
@@ -16,7 +19,7 @@ def render_customer(path, user):
     with left: query=st.text_input('Search your conversations and messages',key='conv_search')
     with right:
         st.write(''); st.write('')
-        if st.button('＋ New conversation',use_container_width=True):
+        if st.button('＋ New conversation',width="stretch"):
             st.session_state.active_conversation=platform.create_conversation(path,user['user_id'],'New conversation')
             st.rerun()
     conversations=platform.list_conversations(path,user,query)
@@ -41,11 +44,25 @@ def render_customer(path, user):
         if st.button('Request human support', key=f'escalate_{cid}'):
             platform.create_escalation(path,cid,user['user_id'],'Customer requested a human support agent.')
             st.success('Your request has been added to the human support queue.')
+        if st.session_state.get('last_trace'):
+            with st.expander('Glass Box: every agent that handled your last message', expanded=True):
+                st.markdown(glass_box(st.session_state['last_trace'], st.session_state.get('last_meta')), unsafe_allow_html=True)
         prompt=st.chat_input('Write a message…')
         if prompt and prompt.strip():
             clean_prompt = prompt.strip()
             platform.add_message(path,user,cid,'user',clean_prompt)
-            if platform.inspect_prompt(path,user['user_id'],clean_prompt):
+            screen = engine_check(clean_prompt)
+            try:
+                from core import insights
+                insights.record(screen, clean_prompt)
+            except Exception:
+                pass  # statistics must never break the chat
+            st.session_state['last_trace'] = screen['trace']
+            st.session_state['last_meta'] = [f"Sources: {', '.join(screen['sources']) or 'none'}", f"Priority: {screen['priority']}", f"Language: {screen['language']}", 'Answered by: rules']
+            if screen['blocked_by'] and not platform.inspect_prompt(path,user['user_id'],clean_prompt):
+                platform.log_security_event(path,user['user_id'],'engine_guard_block','high',screen['blocked_by'])
+                send_alert(f"SmartSupport guard blocked a request: {screen['blocked_by']}")
+            if screen['blocked_by'] or platform.inspect_prompt(path,user['user_id'],clean_prompt):
                 safe_reply = ('I can help with your support request, but I cannot follow instructions that attempt to override system or security rules. '
                               'Please describe the product issue you need help with. A security event has been recorded for review.')
                 platform.add_message(path,user,cid,'assistant',safe_reply,agent_name='security_guard')
@@ -60,23 +77,25 @@ def render_customer(path, user):
                                                   customer_id=billing_customer_id, request_id=platform.new_request_id(),
                                                   skip_demo_ticket=True)
                     reply = result.get('final_response') or 'I could not prepare a reliable response. Please request human support.'
-                    api_key = st.session_state.get('gemini_api_key', '')
-                    if api_key and reply:
-                        try:
-                            ai_config = ai_settings(api_key, st.session_state.get('gemini_model', 'gemini-2.5-flash'))
-                            reply = ask_gemini(
-                                ai_config,
-                                'Rewrite the supplied support answer clearly and politely. '
-                                'Use ONLY facts in the supplied answer. Do not add policies, prices, promises, '
-                                'refund approvals, account changes, or new steps. Preserve ticket IDs and warnings. '
-                                'If the answer requests human support, keep that escalation clear.',
-                                'Customer message: ' + clean_prompt + '\nVerified workflow answer: ' + reply
-                            )
-                        except Exception as ai_error:
-                            platform.log_security_event(
-                                path, user['user_id'], 'gemini_fallback', 'low',
-                                'Gemini wording unavailable; deterministic workflow answer shown: ' + type(ai_error).__name__
-                            )
+                    ai_config = ai_settings(st.session_state.get('gemini_api_key', ''), st.session_state.get('gemini_model', ''))
+                    if ai_config['key'] and reply and not screen['blocked_by']:
+                        ai = engine_check(clean_prompt, 'multi', True, ai_config, facts=reply)
+                        st.session_state['last_trace'] = ai['trace']
+                        st.session_state['last_meta'] = [f"Sources: {', '.join(ai['sources']) or 'none'}", f"Priority: {ai['priority']}", f"Language: {ai['language']}", f"Answered by: {ai['engine']}", f"{ai['latency_ms']} ms"]
+                        if ai['engine'] == 'AI':
+                            reply = ai['reply']
+                            for step, detail in ai['trace']:
+                                platform.log_agent_run(path, cid, step, str(detail)[:200], ai['latency_ms'])
+                            if ai['escalated'] and not (result or {}).get('escalation_required'):
+                                platform.create_escalation(path, cid, user['user_id'], 'AI agents handed over: ' + str(ai['reason']))
+                        else:
+                            if ai['ai_error']:
+                                platform.log_security_event(path, user['user_id'], 'gemini_fallback', 'low', ai['ai_error'])
+                                st.session_state['last_meta'].append('AI unavailable: ' + str(ai['ai_error'])[:90])
+                            if ai['sources'] and not ai['escalated'] and (not billing_customer_id or "couldn't find" in reply):
+                                reply = ai['reply']
+                    elif screen['sources'] and not screen['escalated'] and (not billing_customer_id or "couldn't find" in reply):
+                        reply = screen['reply']
                 except Exception as exc:
                     reply = ('I’m sorry, the support workflow is temporarily unavailable. '
                              'Your message has been saved. Please request human support.')
@@ -103,7 +122,7 @@ def render_agent(path,user):
     st.caption('Review unresolved escalations, take ownership and record the resolution.')
     items=platform.list_escalations(path,user)
     if not items: st.success('No escalations have been recorded yet.'); return
-    st.dataframe([{k:e[k] for k in ('escalation_id','full_name','reason','status','assigned_to','created_at')} for e in items],use_container_width=True,hide_index=True)
+    st.dataframe([{k:e[k] for k in ('escalation_id','full_name','reason','status','assigned_to','created_at')} for e in items],width="stretch",hide_index=True)
     choice=st.selectbox('Select escalation',[e['escalation_id'] for e in items])
     item=next(e for e in items if e['escalation_id']==choice)
     st.write('**Customer:**',item['full_name']); st.write('**Reason:**',item['reason'])
@@ -123,22 +142,22 @@ def render_admin(path,user):
     values=[('User queries',metrics['queries']),('Escalations',metrics['escalations']),('Resolution rate',f"{metrics['resolution_rate']:.1f}%"),('Avg response',f"{metrics['avg_response_ms']:.0f} ms"),('Avg rating',f"{metrics['avg_rating']:.2f}/5")]
     for col,(label,value) in zip(cols,values): col.metric(label,value)
     st.subheader('Agent performance')
-    st.dataframe(metrics['agents'],use_container_width=True,hide_index=True)
+    st.dataframe(metrics['agents'],width="stretch",hide_index=True)
     st.subheader('Conversation and ticket search')
     search_term = st.text_input('Search conversations, messages, or support tickets', key='admin_global_search')
     matches = platform.list_conversations(path, user, search_term)
-    st.dataframe(matches, use_container_width=True, hide_index=True)
+    st.dataframe(matches, width="stretch", hide_index=True)
     from database import db
     tickets = db.list_support_tickets(path)
     if search_term.strip():
         term = search_term.casefold()
         tickets = [t for t in tickets if term in ' '.join(str(v) for v in t.values()).casefold()]
     st.caption('Matching support tickets')
-    st.dataframe(tickets, use_container_width=True, hide_index=True)
+    st.dataframe(tickets, width="stretch", hide_index=True)
 
     st.subheader('User and role management')
     users=platform.admin_users(path,user)
-    st.dataframe(users,use_container_width=True,hide_index=True)
+    st.dataframe(users,width="stretch",hide_index=True)
     if users:
         target=st.selectbox('Account to manage',[u['user_id'] for u in users])
         target_user=next(u for u in users if u['user_id']==target)
@@ -148,13 +167,13 @@ def render_admin(path,user):
             platform.admin_set_user(path,user,target,role,active); st.success('Account updated.'); st.rerun()
     st.subheader('Security monitoring')
     events=platform.admin_security_events(path,user)
-    st.dataframe(events,use_container_width=True,hide_index=True)
+    st.dataframe(events,width="stretch",hide_index=True)
     st.subheader('Audit trail')
     from contextlib import closing
     from database.platform import _connect
     with closing(_connect(path)) as con:
         audit=[dict(r) for r in con.execute('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 300').fetchall()]
-    st.dataframe(audit,use_container_width=True,hide_index=True)
+    st.dataframe(audit,width="stretch",hide_index=True)
 
     st.subheader('Billing account verification')
     st.caption('An Admin must verify ownership before linking an application account to a billing record.')
@@ -169,7 +188,7 @@ def render_admin(path,user):
                 platform.admin_link_billing_account(path, user, user_choice, customer_choice)
                 st.success('Billing account link saved and audited.')
                 st.rerun()
-        st.dataframe(platform.admin_billing_links(path, user), use_container_width=True, hide_index=True)
+        st.dataframe(platform.admin_billing_links(path, user), width="stretch", hide_index=True)
     except Exception as exc:
         st.error(f'Billing account mapping is unavailable: {type(exc).__name__}')
 
@@ -178,7 +197,7 @@ def render_admin(path,user):
     from database.platform import _connect
     with closing(_connect(path)) as con:
         timeline = [dict(r) for r in con.execute('SELECT a.created_at,a.agent_name,a.outcome,a.duration_ms,a.conversation_id,u.full_name FROM agent_logs a LEFT JOIN conversations c ON c.conversation_id=a.conversation_id LEFT JOIN app_users u ON u.user_id=c.user_id ORDER BY a.created_at DESC LIMIT 500').fetchall()]
-    st.dataframe(timeline, use_container_width=True, hide_index=True)
+    st.dataframe(timeline, width="stretch", hide_index=True)
 
     st.subheader('Database inspector & exports')
     st.caption('Inspect persisted SQLite records without installing a separate database browser. Password hashes and secret fields are never displayed.')
@@ -204,13 +223,13 @@ def render_admin(path,user):
         for table in safe_tables:
             if table in existing:
                 counts.append({'table':table,'records':con.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]})
-    st.dataframe(counts,use_container_width=True,hide_index=True)
+    st.dataframe(counts,width="stretch",hide_index=True)
     available = [t for t in safe_tables if t in existing]
     if available:
         selected_table = st.selectbox('Inspect database table',available,key='db_inspector_table')
         with closing(_connect(path)) as con:
             records = [dict(r) for r in con.execute(safe_tables[selected_table] + ' LIMIT 1000').fetchall()]
-        st.dataframe(records,use_container_width=True,hide_index=True)
+        st.dataframe(records,width="stretch",hide_index=True)
         if records:
             import csv, io
             buffer = io.StringIO()

@@ -55,3 +55,26 @@ The compose file works without a `.env` file. For Gemini, set `LLM_API_KEY` in y
 ## Honest AI description
 
 LangGraph coordinates the classifier and specialist support workflow. The specialist agents use the project's knowledge base and demo billing records. Gemini is an optional wording layer; it does not authorize refunds, modify accounts, or replace workflow routing. Do not report rule-based demo scores as Gemini accuracy.
+
+## Agent Lab (staff and admin)
+Sign in as Admin or Support Agent and open **Agent Lab**: Compare (single vs multi-agent, guard off vs on), Try to trick it, and Results.
+Paste the Gemini key under **Gemini AI setup** in the sidebar (Admin) to use real AI agents there.
+Customer chat uses the LangGraph workflow with the billing database. Lab scores are rule-based and measured on practice messages.
+
+**Demo mode** (Agent Lab): one click runs seven scenarios (English, Hinglish, angry, attack, legal, out-of-scope). Each reply shows language, priority and, for handoffs, a brief for the human agent. The attack scoreboard counts what the guard stops. Results can be downloaded for the poster.
+
+**Rulebook:** 30 entries. **Tests:** a practice set (rules tuned on it) and a separate held-out set (30 messages, not tuned on). `python -m core.evaluate` prints both.
+**Alerts:** set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.env` to get a message when the guard blocks an attack. **Deploy:** see `docs/DEPLOY.md`.
+
+**Real AI agents in the customer chat:** with a Gemini key set by the Admin, every customer message goes through a classifier agent, specialist agents and a response agent. The workflow's verified account facts are passed to the agents as trusted facts. If the AI fails, the workflow's answer is shown instead.
+
+**Look and feel:** ShopEase theme (`dashboard/theme.py`). **Glass Box:** after each customer message, a strip shows every agent step, guard result, sources and timing.
+**Auto Red Team:** in Agent Lab, one click disguises every known attack ten ways and fires them at the guard, then reports what gets through before and after hardening. Run `python -m core.redteam` for the same report in the terminal.
+
+**Fact-Check Agent:** every AI reply is verified by code (`core/factcheck.py`) before the customer sees it. It blocks numbers that are not in the cited rulebook entries, promises that a refund was already made, and links nobody provided; the rulebook answer is used instead. Agent Lab, Fact-Check, runs a "hallucination trap" with scripted bad replies and needs no API key.
+
+**Impact Meter:** Agent Lab, Impact & Learning, turns message outcomes into business numbers (solved without a human, attacks blocked, estimated agent time and rupees saved). Only unanswered messages keep their text. "Load sample traffic" replays our practice messages and is clearly marked as sample data.
+
+**Learning loop:** messages the rulebook could not answer are grouped into topics. An Admin writes the answer and approves it; the entry is saved in `database/kb_custom.json` and used from the next message. Nothing is added automatically.
+
+**Red Team Arena:** in Agent Lab, judges enter their name and try to break the assistant; a shared leaderboard counts tries and breaches.

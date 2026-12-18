@@ -106,7 +106,7 @@ def _render_sidebar(customers: list[dict]) -> tuple[str, dict]:
 
         customer_id = selected_customer["customer_id"]
         conversation = st.session_state.conversations.setdefault(customer_id, [])
-        if st.button("＋  New Chat", type="primary", use_container_width=True):
+        if st.button("＋  New Chat", type="primary", width="stretch"):
             st.session_state.conversations[customer_id] = []
             st.rerun()
 
@@ -236,7 +236,7 @@ def render_customer_support(customer: dict) -> None:
                     if st.button(
                         f"✦  {question}",
                         key=f"suggestion_{customer_id}_{index}",
-                        use_container_width=True,
+                        width="stretch",
                     ):
                         _handle_customer_message(customer_id, question)
                         st.rerun()
@@ -443,7 +443,7 @@ def _render_support_tickets() -> None:
         }
         for ticket in tickets
     ]
-    st.dataframe(table_rows, use_container_width=True, hide_index=True)
+    st.dataframe(table_rows, width="stretch", hide_index=True)
 
     selected_ticket_id = st.selectbox(
         "View ticket details",
@@ -620,7 +620,7 @@ def run_app() -> None:
     with st.sidebar:
         st.markdown("### ✦ SmartSupport AI")
         st.caption(f"{user['full_name']} · {user['role']}")
-        if st.button("Sign out", use_container_width=True):
+        if st.button("Sign out", width="stretch"):
             st.session_state.pop("auth_user", None)
             st.session_state.pop("active_conversation", None)
             st.rerun()

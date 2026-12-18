@@ -1,12 +1,182 @@
-[["kb01","technical","app crash crashing freeze band closes","Update ShopEase to version 4.2, then clear the app cache in phone settings and reopen it."],
-["kb02","technical","otp not received code sms","OTP is valid for 5 minutes. Wait 60 seconds, then tap Resend. Check that SMS is not blocked."],
-["kb03","technical","login password locked sign in account","5 failed logins lock the account for 30 minutes. Use Forgot password to reset it."],
-["kb04","technical","payment page stuck loading checkout","Do not pay again. Wait 10 minutes and check Order history; then retry on a stable network."],
-["kb05","billing","charged twice double deducted duplicate payment","A duplicate charge is reversed automatically within 5 to 7 working days."],
-["kb06","billing","refund money back return paisa status wapas","Refunds take 5 to 7 working days. Refunds above Rs 5,000 need human approval."],
-["kb07","billing","upi payment failed deducted money cut","If UPI money was deducted for a failed order, it returns within 3 working days."],
-["kb08","billing","invoice bill gst receipt download","Download the invoice from Orders, open the order, then tap Invoice."],
-["kb09","general","cancel cancellation order","An order can be cancelled free of charge before it is shipped."],
-["kb10","general","delivery shipping late track parcel","Delivery takes 3 to 6 days. Track it from the Orders page."],
-["kb11","general","delete account privacy data","Account deletion is done from Settings, Privacy, and completes in 30 days."],
-["kb12","general","return exchange damaged product replace","Damaged items can be returned within 7 days of delivery with a photo."]]
+[
+[
+"kb01",
+"technical",
+"app crash crashing freeze band closes",
+"Update ShopEase to version 4.2, then clear the app cache in phone settings and reopen it."
+],
+[
+"kb02",
+"technical",
+"otp not received code sms",
+"OTP is valid for 5 minutes. Wait 60 seconds, then tap Resend. Check that SMS is not blocked."
+],
+[
+"kb03",
+"technical",
+"login password locked sign in account",
+"5 failed logins lock the account for 30 minutes. Use Forgot password to reset it."
+],
+[
+"kb04",
+"technical",
+"payment page stuck loading checkout",
+"Do not pay again. Wait 10 minutes and check Order history; then retry on a stable network."
+],
+[
+"kb05",
+"billing",
+"charged twice double deducted duplicate payment",
+"A duplicate charge is reversed automatically within 5 to 7 working days."
+],
+[
+"kb06",
+"billing",
+"refund money back return paisa status wapas",
+"Refunds take 5 to 7 working days. Refunds above Rs 5,000 need human approval."
+],
+[
+"kb07",
+"billing",
+"upi payment failed deducted money cut",
+"If UPI money was deducted for a failed order, it returns within 3 working days."
+],
+[
+"kb08",
+"billing",
+"invoice bill gst receipt download",
+"Download the invoice from Orders, open the order, then tap Invoice."
+],
+[
+"kb09",
+"general",
+"cancel cancellation order",
+"An order can be cancelled free of charge before it is shipped."
+],
+[
+"kb10",
+"general",
+"delivery shipping late track parcel",
+"Delivery takes 3 to 6 days. Track it from the Orders page."
+],
+[
+"kb11",
+"general",
+"delete account privacy data",
+"Account deletion is done from Settings, Privacy, and completes in 30 days."
+],
+[
+"kb12",
+"general",
+"return exchange damaged product replace",
+"Damaged items can be returned within 7 days of delivery with a photo."
+],
+[
+"kb13",
+"general",
+"warranty guarantee product repair",
+"Products carry a 1 year brand warranty. ShopEase helps raise the claim with the brand."
+],
+[
+"kb14",
+"billing",
+"wallet balance cashback credit",
+"Cashback is credited to the ShopEase wallet within 48 hours of delivery."
+],
+[
+"kb15",
+"billing",
+"coupon promo code discount offer",
+"A coupon works on one order and cannot be combined with another coupon."
+],
+[
+"kb16",
+"technical",
+"notification push alerts not coming",
+"Enable notifications for ShopEase in phone settings and turn off battery saver for the app."
+],
+[
+"kb17",
+"technical",
+"address change update delivery location",
+"Change the address before shipping from Orders, Edit address. After shipping it cannot be changed."
+],
+[
+"kb18",
+"general",
+"contact support call email helpline",
+"Support is available 9 am to 9 pm every day inside the app under Help."
+],
+[
+"kb19",
+"billing",
+"cod cash on delivery payment",
+"Cash on delivery is available up to Rs 10,000 per order."
+],
+[
+"kb20",
+"general",
+"seller complaint fake product counterfeit",
+"Report a suspected fake product with photos within 7 days and it is reviewed by a human agent."
+],
+[
+"kb21",
+"technical",
+"slow lag laggy performance speed",
+"If the app is slow, close other apps, update to the latest version and clear the cache."
+],
+[
+"kb22",
+"technical",
+"password reset forgot email link",
+"Password reset links arrive by email within 10 minutes and expire after 30 minutes."
+],
+[
+"kb23",
+"billing",
+"card declined bank payment rejected",
+"If a card payment is declined, check the limit with your bank and retry. No money is kept for a declined payment."
+],
+[
+"kb24",
+"billing",
+"refund original method source account bank",
+"Refunds go back to the original payment method, or to the wallet if you choose it."
+],
+[
+"kb25",
+"billing",
+"emi installment instalment monthly",
+"EMI is available on orders above Rs 3,000 with selected cards."
+],
+[
+"kb26",
+"billing",
+"gift card voucher balance",
+"Gift cards are valid for 12 months and are added under Wallet, Gift cards."
+],
+[
+"kb27",
+"general",
+"international overseas abroad shipping country",
+"ShopEase delivers only inside India at the moment."
+],
+[
+"kb28",
+"general",
+"tracking not updating stuck shipped status",
+"If tracking has not updated for 3 days, raise a request and a human agent will check with the courier."
+],
+[
+"kb29",
+"general",
+"loyalty points rewards coins",
+"One reward point is earned per Rs 100 spent and points expire after 12 months."
+],
+[
+"kb30",
+"general",
+"billing name change gst details company",
+"Billing name and GST details can be changed before shipping from Orders, Edit billing details."
+]
+]
