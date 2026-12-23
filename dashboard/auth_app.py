@@ -118,8 +118,9 @@ def run_app():
             with st.expander('Gemini AI setup', expanded=False):
                 st.caption('Optional response wording. The specialist workflow remains responsible for routing and verified facts.')
                 st.session_state.setdefault('gemini_api_key', '')
-                st.caption('AI status: ' + ('key found in .env, customers get AI replies too' if os.getenv('LLM_API_KEY') else 'no key in .env (customers get rule answers unless you add one)'))
-                st.session_state.setdefault('gemini_model', os.getenv('LLM_MODEL') or 'gemini-flash-latest')
+                configured_ai = ai_settings()
+                st.caption('AI status: ' + ('server key configured, customers get AI replies too' if configured_ai['key'] else 'no server key configured (customers get rule answers unless you add one)'))
+                st.session_state.setdefault('gemini_model', configured_ai['model'])
                 st.session_state.gemini_api_key = st.text_input(
                     'Gemini API key', value=st.session_state.gemini_api_key,
                     type='password', key='gemini_api_key_input'

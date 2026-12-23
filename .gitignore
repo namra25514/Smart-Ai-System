@@ -12,6 +12,9 @@ env/
 .env
 .env.*
 
+# Streamlit secrets
+.streamlit/secrets.toml
+
 # Keep example environment file
 !.env.example
 
