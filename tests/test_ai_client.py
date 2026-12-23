@@ -11,6 +11,10 @@ def reply(text):
     return FakeResponse(json.dumps({"candidates": [{"content": {"parts": [{"text": text}]}}]}).encode())
 
 
+def compatible_reply(text):
+    return FakeResponse(json.dumps({"choices": [{"message": {"content": text}}]}).encode())
+
+
 def test_default_model_is_the_one_that_works():
     assert ai.settings("k", "")["model"] in ("gemini-flash-latest", __import__("os").getenv("LLM_MODEL"))
 
@@ -18,14 +22,49 @@ def test_default_model_is_the_one_that_works():
 def test_model_404_retries_with_default(monkeypatch):
     seen = []
     def fake(request, timeout=0):
-        model = request.full_url.split("/models/")[1].split(":")[0]
+        model = json.loads(request.data)["model"]
         seen.append(model)
         if model == "wrong-model":
-            raise urllib.error.HTTPError("u", 404, "nf", {}, None)
-        return reply("OK")
+            raise urllib.error.HTTPError("u", 404, "nf", {}, io.BytesIO(b'{"error":{"message":"model missing"}}'))
+        return compatible_reply("OK")
     monkeypatch.setattr(ai.urllib.request, "urlopen", fake)
     assert ai.ask({"key": "k", "model": "wrong-model", "base": ai.BASE}, "s", "u") == "OK"
     assert seen == ["wrong-model", ai.DEFAULT_MODEL]
+
+
+def test_configured_openai_compatible_endpoint_and_model_are_used(monkeypatch):
+    seen = {}
+    def fake(request, timeout=0):
+        seen["url"] = request.full_url
+        seen["authorization"] = request.get_header("Authorization")
+        seen["body"] = json.loads(request.data)
+        return compatible_reply("OK")
+    monkeypatch.setattr(ai.urllib.request, "urlopen", fake)
+    config = {"key": "secret-key", "model": "configured-model", "base": ai.BASE}
+
+    assert ai.ask(config, "system", "user") == "OK"
+    assert seen["url"] == ai.BASE + "chat/completions"
+    assert seen["authorization"] == "Bearer secret-key"
+    assert seen["body"] == {"model": "configured-model", "temperature": 0,
+                            "messages": [{"role": "system", "content": "system"},
+                                         {"role": "user", "content": "user"}]}
+
+
+def test_http_error_includes_safe_google_details_without_credentials(monkeypatch):
+    api_key = "secret-key-value"
+    body = json.dumps({"error": {"code": 503, "status": "UNAVAILABLE",
+                                  "message": f"Backend busy; credential {api_key}"}}).encode()
+    def fake(request, timeout=0):
+        raise urllib.error.HTTPError(request.full_url, 503, "Service Unavailable", {}, io.BytesIO(body))
+    monkeypatch.setattr(ai.urllib.request, "urlopen", fake)
+
+    try:
+        ai.ask({"key": api_key, "model": ai.DEFAULT_MODEL, "base": ai.BASE}, "s", "u")
+        assert False, "Expected a readable HTTP error"
+    except RuntimeError as error:
+        assert "Error 503 (UNAVAILABLE)" in str(error)
+        assert "Backend busy" in str(error)
+        assert api_key not in str(error)
 
 
 def test_network_failure_becomes_readable_error(monkeypatch):
@@ -46,6 +85,7 @@ def test_engine_falls_back_to_rules_when_ai_fails(monkeypatch):
 
 
 def test_native_request_shape_and_thinking_retry(monkeypatch):
+    native_base = "https://generativelanguage.googleapis.com/v1beta/"
     bodies = []
     def fake(request, timeout=0):
         body = json.loads(request.data)
@@ -55,5 +95,5 @@ def test_native_request_shape_and_thinking_retry(monkeypatch):
             raise urllib.error.HTTPError("u", 400, "bad", {}, None)
         return reply("fine")
     monkeypatch.setattr(ai.urllib.request, "urlopen", fake)
-    assert ai.ask({"key": "k", "model": ai.DEFAULT_MODEL, "base": ai.BASE}, "sys", "hello") == "fine"
+    assert ai.ask({"key": "k", "model": ai.DEFAULT_MODEL, "base": native_base}, "sys", "hello") == "fine"
     assert len(bodies) == 2 and bodies[1]["system_instruction"]["parts"][0]["text"] == "sys"

@@ -1,5 +1,5 @@
 """Real AI agents (Gemini through its OpenAI-compatible address)."""
-import json, os, urllib.error, urllib.request
+import json, os, re, urllib.error, urllib.request
 
 BASE = "https://generativelanguage.googleapis.com/v1beta/openai/"
 DEFAULT_MODEL = "gemini-flash-latest"
@@ -34,34 +34,65 @@ def ask(config, system, user):
             return _call(config, DEFAULT_MODEL, system, user)
         raise
 
-def _post(url, headers, body):
+def _safe_error_text(value, secret=""):
+    """Keep useful upstream text while removing credential-shaped values."""
+    text = str(value or "").replace("\x00", " ").strip()
+    if secret:
+        text = text.replace(secret, "[redacted]")
+    text = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~+/-]+=*", r"\1[redacted]", text)
+    text = re.sub(r"(?i)(AIza)[A-Za-z0-9_-]{20,}", r"\1[redacted]", text)
+    text = re.sub(r"(?i)(x-goog-api-key\s*[:=]\s*)[^\s,;]+", r"\1[redacted]", text)
+    return text[:400]
+
+def _http_error_message(error, secret=""):
+    """Format an HTTP error using only the status and bounded, sanitized API fields."""
+    hints = {400: "check the request and model name", 401: "API key rejected",
+             403: "API key or project is not allowed", 404: "model or endpoint not found",
+             429: "rate limit or quota reached", 503: "Gemini service temporarily unavailable"}
+    detail, status = "", ""
+    try:
+        payload = json.loads(error.read(8192).decode("utf-8", errors="replace"))
+        api_error = payload.get("error", payload) if isinstance(payload, dict) else {}
+        if isinstance(api_error, dict):
+            status = _safe_error_text(api_error.get("status", ""), secret)
+            detail = _safe_error_text(api_error.get("message", ""), secret)
+    except (AttributeError, OSError, ValueError, TypeError):
+        pass
+    parts = [f"Error {error.code}"]
+    if status:
+        parts[0] += f" ({status})"
+    if detail:
+        parts.append(detail)
+    else:
+        parts.append(hints.get(error.code, "service problem"))
+    return ": ".join((parts[0], parts[1]))
+
+def _post(url, headers, body, secret=""):
     request = urllib.request.Request(url, json.dumps(body).encode(), headers)
     try:
         with urllib.request.urlopen(request, timeout=25) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
-        hints = {400: "check the key and model name", 401: "wrong key", 403: "key not allowed",
-                 404: "model name not found", 429: "free limit reached, wait a minute"}
-        raise RuntimeError(f"Error {error.code}: {hints.get(error.code, 'service problem')}") from None
+        raise RuntimeError(_http_error_message(error, secret)) from None
     except (urllib.error.URLError, TimeoutError, OSError):
         raise RuntimeError("Cannot reach Gemini (timed out): check the internet connection") from None
 
 def _call(config, model, system, user):
     base = config["base"].rstrip("/")
-    if "generativelanguage.googleapis.com" in base:
-        # Google's own address: faster and more reliable than the OpenAI-compatible one.
+    if "generativelanguage.googleapis.com" in base and "/openai" not in base:
+        # Use the native GenerateContent API only when the configured base is not /openai.
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         headers = {"x-goog-api-key": config["key"], "Content-Type": "application/json"}
         body = {"system_instruction": {"parts": [{"text": system}]},
                 "contents": [{"role": "user", "parts": [{"text": user}]}],
                 "generationConfig": {"temperature": 0, "thinkingConfig": {"thinkingBudget": 0}}}
         try:
-            data = _post(url, headers, body)
+            data = _post(url, headers, body, config["key"])
         except RuntimeError as error:
             if "Error 400" not in str(error):
                 raise
             body["generationConfig"].pop("thinkingConfig")  # some models do not accept it
-            data = _post(url, headers, body)
+            data = _post(url, headers, body, config["key"])
         parts = (data.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
         text = "".join(part.get("text", "") for part in parts)
         if not text:
@@ -69,7 +100,7 @@ def _call(config, model, system, user):
         return text
     body = {"model": model, "temperature": 0,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-    data = _post(base + "/chat/completions", {"Authorization": f"Bearer {config['key']}", "Content-Type": "application/json"}, body)
+    data = _post(base + "/chat/completions", {"Authorization": f"Bearer {config['key']}", "Content-Type": "application/json"}, body, config["key"])
     return data["choices"][0]["message"]["content"]
 
 def ask_json(config, system, user):
